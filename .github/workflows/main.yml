@@ -21,7 +21,7 @@ jobs:
         run: |
           npm install
           npx cap add android
-      - name: Inject Native Java Services, Permissions, Icons, White Startup & Adhan Sound
+      - name: Inject Native Java Services, Permissions, Icons & Adhan Sound
         run: |
           mkdir -p android/app/src/main/res/raw
           curl -sL "https://cdn.aladhan.com/audio/adhans/a7.mp3" -o android/app/src/main/res/raw/adhan.mp3 || true
@@ -32,6 +32,7 @@ jobs:
           import os, re
           from PIL import Image, ImageDraw
 
+          # 1. MainActivity.java: NoActionBar + white background + AtharNativePlugin + voice intent
           ma_path = 'android/app/src/main/java/com/athar/prayerapp/MainActivity.java'
           with open(ma_path, 'w') as f:
               f.write('''package com.athar.prayerapp;
@@ -41,6 +42,7 @@ jobs:
           import android.os.Bundle;
           import android.os.Handler;
           import android.os.Looper;
+          import android.view.Window;
           import android.view.WindowManager;
           import com.getcapacitor.BridgeActivity;
           import org.json.JSONObject;
@@ -48,10 +50,12 @@ jobs:
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
+                  supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
                   getWindow().getDecorView().setBackgroundColor(Color.WHITE);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
                   registerPlugin(AtharNativePlugin.class);
                   super.onCreate(savedInstanceState);
+                  if (getSupportActionBar() != null) getSupportActionBar().hide();
                   if (getBridge() != null && getBridge().getWebView() != null) {
                       getBridge().getWebView().setBackgroundColor(Color.WHITE);
                   }
@@ -83,25 +87,42 @@ jobs:
           }
           ''')
 
+          # 2. strings.xml -> clean "أثر"
           str_path = 'android/app/src/main/res/values/strings.xml'
           if os.path.exists(str_path):
               with open(str_path, 'r', encoding='utf-8') as f:
                   st = f.read()
-              st = re.sub(r'<string name="app_name">.*?</string>', '<string name="app_name">أثر • Athar</string>', st)
-              st = re.sub(r'<string name="title_activity_main">.*?</string>', '<string name="title_activity_main">أثر • Athar</string>', st)
+              st = re.sub(r'<string name="app_name">.*?</string>', '<string name="app_name">أثر</string>', st)
+              st = re.sub(r'<string name="title_activity_main">.*?</string>', '<string name="title_activity_main">أثر</string>', st)
+              if 'voice_shortcut_label' not in st:
+                  st = st.replace('</resources>', '    <string name="voice_shortcut_label">مساعد أثر</string>\n</resources>', 1)
               with open(str_path, 'w', encoding='utf-8') as f:
                   f.write(st)
 
+          # 3. styles.xml -> force NoActionBar & white startup background
           sty_path = 'android/app/src/main/res/values/styles.xml'
           if os.path.exists(sty_path):
-              with open(sty_path, 'r', encoding='utf-8') as f:
-                  sy = f.read()
-              sy = re.sub(r'<item name="android:background">@drawable/splash</item>', '<item name="android:windowBackground">@android:color/white</item>', sy)
-              if 'android:windowBackground' not in sy:
-                  sy = sy.replace('</style>', '    <item name="android:windowBackground">@android:color/white</item>\n    </style>', 1)
               with open(sty_path, 'w', encoding='utf-8') as f:
-                  f.write(sy)
+                  f.write('''<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:windowBackground">@android:color/white</item>
+              </style>
+              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:windowBackground">@android:color/white</item>
+              </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.AppCompat.Light.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:windowBackground">@android:color/white</item>
+              </style>
+          </resources>''')
 
+          # 4. AndroidManifest.xml
           p = 'android/app/src/main/AndroidManifest.xml'
           with open(p, 'r') as f:
               m = f.read()
@@ -114,7 +135,6 @@ jobs:
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
               <uses-permission android:name="android.permission.VIBRATE" />
               <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
               <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -122,8 +142,13 @@ jobs:
               <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
           '''
           services = '''
+              <activity android:name="com.athar.prayerapp.AtharVoiceActivity" android:exported="true" android:showWhenLocked="true" android:turnScreenOn="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:label="@string/voice_shortcut_label" />
               <service android:name="com.athar.prayerapp.AtharPrayerService" android:exported="false" android:foregroundServiceType="dataSync" />
-              <service android:name="com.athar.prayerapp.AtharVoiceService" android:exported="false" android:foregroundServiceType="microphone" />
+              <service android:name="com.athar.prayerapp.AtharTileService" android:exported="true" android:icon="@drawable/ic_stat_athar" android:label="@string/voice_shortcut_label" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+                  <intent-filter>
+                      <action android:name="android.service.quicksettings.action.QS_TILE" />
+                  </intent-filter>
+              </service>
               <receiver android:name="com.athar.prayerapp.AtharAlarmReceiver" android:exported="false" />
               <receiver android:name="com.athar.prayerapp.AtharBootReceiver" android:exported="true">
                   <intent-filter>
@@ -136,44 +161,23 @@ jobs:
           with open(p, 'w') as f:
               f.write(m)
 
+          # 5. Restore original launcher icon directly without adaptive-icon distortion
           if os.path.exists('www/app-icon.png'):
               base_icon = Image.open('www/app-icon.png').convert('RGBA')
-              fg_icon = Image.open('www/app-icon-fg.png').convert('RGBA') if os.path.exists('www/app-icon-fg.png') else base_icon
               sizes = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
               for d, sz in sizes.items():
                   res_dir = f'android/app/src/main/res/mipmap-{d}'
                   os.makedirs(res_dir, exist_ok=True)
                   base_icon.resize((sz, sz), Image.LANCZOS).save(f'{res_dir}/ic_launcher.png')
                   base_icon.resize((sz, sz), Image.LANCZOS).save(f'{res_dir}/ic_launcher_round.png')
-                  fg_sz = int(sz * 1.5)
-                  fg_icon.resize((fg_sz, fg_sz), Image.LANCZOS).save(f'{res_dir}/ic_launcher_foreground.png')
+                  base_icon.resize((sz, sz), Image.LANCZOS).save(f'{res_dir}/ic_launcher_foreground.png')
+              for xml_p in ['android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml', 'android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml']:
+                  if os.path.exists(xml_p):
+                      os.remove(xml_p)
 
-          v26_dir = 'android/app/src/main/res/mipmap-anydpi-v26'
-          os.makedirs(v26_dir, exist_ok=True)
-          adaptive_xml = '''<?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@android:color/white"/>
-              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>'''
-          with open(f'{v26_dir}/ic_launcher.xml', 'w') as f: f.write(adaptive_xml)
-          with open(f'{v26_dir}/ic_launcher_round.xml', 'w') as f: f.write(adaptive_xml)
-
+          # 6. Clean monochrome white crescent notification icon
           draw_dir = 'android/app/src/main/res/drawable'
           os.makedirs(draw_dir, exist_ok=True)
           stat = Image.new('RGBA', (96, 96), (0, 0, 0, 0))
           dr = ImageDraw.Draw(stat)
-          dr.ellipse([14, 14, 82, 82], fill=(255, 255, 255, 255))
-          dr.ellipse([30, 10, 90, 70], fill=(0, 0, 0, 0))
-          stat.save(f'{draw_dir}/ic_stat_athar.png')
-          PYEOF
-      - name: Sync & Build Debug APK
-        run: |
-          npx cap sync android
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: athar-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          dr.ellipse([16, 16, 80, 80], fill=(255, 255,
