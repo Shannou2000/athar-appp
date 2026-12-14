@@ -1,20 +1,22 @@
 package com.athar.prayerapp;
 
-import android.Manifest;
+import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.os.Build;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
+import android.speech.RecognizerIntent;
+import androidx.activity.result.ActivityResult;
+import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import org.json.JSONObject;
+import java.util.ArrayList;
 import java.util.Calendar;
 
 @CapacitorPlugin(name = "AtharNative")
@@ -26,10 +28,9 @@ public class AtharNativePlugin extends Plugin {
         ed.putString("city", call.getString("city", "المدينة المنورة"));
         ed.putString("hijri", call.getString("hijri", ""));
         ed.putString("lang", call.getString("lang", "ar"));
-        boolean persistent = Boolean.TRUE.equals(call.getBoolean("persistentNotif", false));
-        boolean bgVoice = Boolean.TRUE.equals(call.getBoolean("bgVoiceWakeEnabled", false));
+        ed.putString("timeFormat", call.getString("timeFormat", "12"));
+        boolean persistent = Boolean.TRUE.equals(call.getBoolean("persistentNotif", true));
         ed.putBoolean("persistentNotif", persistent);
-        ed.putBoolean("bgVoiceWakeEnabled", bgVoice);
         ed.putBoolean("qiyamEnabled", Boolean.TRUE.equals(call.getBoolean("qiyamEnabled", false)));
         ed.putInt("qiyamMin", call.getInt("qiyamMin", -1));
         ed.putInt("fajr", call.getInt("fajr", 334));
@@ -51,25 +52,37 @@ public class AtharNativePlugin extends Plugin {
             ctx.stopService(svc);
         }
 
-        Intent voiceSvc = new Intent(ctx, AtharVoiceService.class);
-        if (bgVoice) {
-            if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-                if (getActivity() != null) {
-                    ActivityCompat.requestPermissions(getActivity(), new String[]{Manifest.permission.RECORD_AUDIO}, 4401);
-                }
-            } else {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    ctx.startForegroundService(voiceSvc);
-                } else {
-                    ctx.startService(voiceSvc);
-                }
-            }
-        } else {
-            ctx.stopService(voiceSvc);
-        }
-
         scheduleAllAlarms(ctx);
         call.resolve();
+    }
+
+    @PluginMethod
+    public void listenOnce(PluginCall call) {
+        String lang = call.getString("lang", "ar");
+        Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en".equals(lang) ? "en-US" : "ar-SA");
+        intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "en".equals(lang) ? "Speak your command..." : "تحدث بأمرك الآن...");
+        try {
+            startActivityForResult(call, intent, "onSpeechResult");
+        } catch (Exception e) {
+            call.reject("Speech recognizer unavailable");
+        }
+    }
+
+    @ActivityCallback
+    private void onSpeechResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+            ArrayList<String> matches = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (matches != null && !matches.isEmpty()) {
+                JSObject ret = new JSObject();
+                ret.put("text", matches.get(0));
+                call.resolve(ret);
+                return;
+            }
+        }
+        call.resolve(new JSObject());
     }
 
     public static void scheduleAllAlarms(Context ctx) {

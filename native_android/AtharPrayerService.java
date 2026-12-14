@@ -1,5 +1,6 @@
 package com.athar.prayerapp;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -43,7 +44,7 @@ public class AtharPrayerService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         SharedPreferences prefs = getSharedPreferences("athar_prefs", MODE_PRIVATE);
-        if (!prefs.getBoolean("persistentNotif", false)) {
+        if (!prefs.getBoolean("persistentNotif", true)) {
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -62,13 +63,20 @@ public class AtharPrayerService extends Service {
     @Override
     public void onTaskRemoved(Intent rootIntent) {
         SharedPreferences prefs = getSharedPreferences("athar_prefs", MODE_PRIVATE);
-        if (prefs.getBoolean("persistentNotif", false)) {
-            Intent restart = new Intent(getApplicationContext(), AtharPrayerService.class);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                getApplicationContext().startForegroundService(restart);
-            } else {
-                getApplicationContext().startService(restart);
-            }
+        if (prefs.getBoolean("persistentNotif", true)) {
+            try {
+                Intent restart = new Intent(getApplicationContext(), AtharBootReceiver.class);
+                PendingIntent pi = PendingIntent.getBroadcast(getApplicationContext(), 9901, restart, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am != null) {
+                    long triggerAt = System.currentTimeMillis() + 250;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                    } else {
+                        am.setExact(AlarmManager.RTC_WAKEUP, triggerAt, pi);
+                    }
+                }
+            } catch (Exception ignored) {}
         }
         super.onTaskRemoved(rootIntent);
     }
@@ -92,9 +100,10 @@ public class AtharPrayerService extends Service {
         if (nm != null) nm.notify(NOTIF_ID, buildNotification());
     }
 
-    private String fmtMin(int totalMin, boolean isEn) {
+    private String fmtMin(int totalMin, boolean isEn, boolean is24) {
         int h24 = (totalMin / 60) % 24;
         int m = totalMin % 60;
+        if (is24) return String.format(Locale.US, "%02d:%02d", h24, m);
         int h12 = h24 % 12 == 0 ? 12 : h24 % 12;
         String suf = isEn ? (h24 >= 12 ? "PM" : "AM") : (h24 >= 12 ? "م" : "ص");
         return String.format(Locale.US, "%02d:%02d %s", h12, m, suf);
@@ -112,6 +121,7 @@ public class AtharPrayerService extends Service {
         String city = p.getString("city", "المدينة المنورة");
         String hijri = p.getString("hijri", "");
         boolean isEn = "en".equals(p.getString("lang", "ar"));
+        boolean is24 = "24".equals(p.getString("timeFormat", "12"));
 
         int[] mins = new int[] {
             p.getInt("fajr", 334),
@@ -152,7 +162,7 @@ public class AtharPrayerService extends Service {
 
         String title = hijri.isEmpty() ? city : (city + "  |  " + hijri);
         String nextName = isEn ? namesEn[nextIdx] : namesAr[nextIdx];
-        String nextTime = fmtMin(mins[nextIdx], isEn);
+        String nextTime = fmtMin(mins[nextIdx], isEn, is24);
         String remStr = "- " + fmtHMS(remSec);
         String prefix = nextName + ", " + nextTime + "   ";
         String fullLine = prefix + remStr;
@@ -163,7 +173,7 @@ public class AtharPrayerService extends Service {
         }
 
         SpannableString spannable = new SpannableString(fullLine);
-        if (remSec <= 900) { // <= 15 minutes left -> RED highlight!
+        if (remSec <= 900) {
             spannable.setSpan(new ForegroundColorSpan(Color.parseColor("#EF4444")), prefix.length(), prefix.length() + remStr.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         } else {
             spannable.setSpan(new ForegroundColorSpan(Color.parseColor("#10B981")), prefix.length(), prefix.length() + remStr.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -176,6 +186,10 @@ public class AtharPrayerService extends Service {
         int iconRes = getResources().getIdentifier("ic_stat_athar", "drawable", getPackageName());
         if (iconRes == 0) iconRes = android.R.drawable.ic_lock_idle_alarm;
 
+        Intent voiceIntent = new Intent(this, AtharVoiceActivity.class);
+        voiceIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent voicePi = PendingIntent.getActivity(this, 77, voiceIntent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
         return new NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(iconRes)
             .setColor(Color.parseColor("#059669"))
@@ -187,6 +201,7 @@ public class AtharPrayerService extends Service {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(pi)
+            .addAction(android.R.drawable.ic_btn_speak_now, isEn ? "Athar Voice" : "مساعد أثر", voicePi)
             .build();
     }
 }

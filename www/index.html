@@ -305,7 +305,23 @@
     .phone-screen.dark-mode .mushaf-surah-banner { background: rgba(16, 185, 129, 0.14) !important; border-color: rgba(212, 175, 55, 0.45) !important; color: #FEF3C7 !important; }
     .phone-screen.dark-mode .mushaf-ayah-num { color: #FCD34D !important; }
     .phone-screen.dark-mode #atharSplashScreen { background-color: #FFFFFF !important; }
-  </style>
+  
+    body:not(.dark-mode) #screen-home {
+      background: radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.08), transparent 38%),
+                  radial-gradient(circle at 88% 18%, rgba(212, 175, 55, 0.07), transparent 34%),
+                  linear-gradient(180deg, #F3F8F5 0%, #EEF4F1 100%) !important;
+    }
+    @keyframes atharCardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #screen-home > section {
+      animation: atharCardIn 0.35s ease-out both;
+    }
+    #heroCardSection.style-gold { background: linear-gradient(135deg, #1E1B14 0%, #3E3016 100%) !important; }
+    #heroCardSection.style-fajr { background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 100%) !important; }
+    #heroCardSection.style-midnight { background: linear-gradient(135deg, #090D16 0%, #111827 100%) !important; }
+</style>
 </head>
 <body class="min-h-screen bg-[#05080f] flex items-center justify-center p-2 sm:p-4">
   <script>
@@ -378,10 +394,17 @@
           </button>
         </header>
 
-        <p class="text-center text-[11px] text-slate-500 font-medium -mt-1" id="homeHijriLabel">الأربعاء، ٢٩ جمادى الآخرة ١٤٤٨ هـ</p>
+        <div class="flex items-center justify-between gap-2 px-1 -mt-0.5">
+          <p class="text-[10.5px] text-slate-500 font-semibold truncate" id="homeHijriLabel">الأربعاء، ٢٩ جمادى الآخرة ١٤٤٨ هـ</p>
+          <button type="button" id="homeWeatherPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full modern-card text-[10px] font-bold text-[#0F172A] shrink-0 transition active:scale-95">
+            <span id="weatherEmoji">☀️</span>
+            <span id="weatherTemp">--°</span>
+            <span id="weatherCond" class="text-slate-500 font-semibold">...</span>
+          </button>
+        </div>
 
         <!-- Modern Next Prayer Hero Card -->
-        <section class="rounded-3xl p-3.5 text-white shadow-lg shadow-emerald-950/20 relative overflow-hidden shrink-0 bg-[#091512]">
+        <section id="heroCardSection" class="rounded-3xl p-3.5 text-white shadow-lg shadow-emerald-950/20 relative overflow-hidden shrink-0 bg-[#091512]">
           <!-- Atmospheric Background Image & Scrim -->
           <img id="heroBgImg" src="data:image/jpeg;base64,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" alt="" class="absolute inset-0 w-full h-full object-cover" />
           <div class="absolute inset-0 bg-gradient-to-l from-[#090d16]/75 via-[#064e3b]/55 to-[#064e3b]/40"></div>
@@ -582,6 +605,20 @@
             <button type="button" data-theme="dark" class="theme-mode-btn py-1.5 rounded-xl text-[11px] font-bold border transition" data-i18n="themeDark">ليلي</button>
           </div>
         </section>
+        <!-- App Visual Style / Theme Palette -->
+        <section class="modern-card rounded-3xl p-3.5 space-y-2">
+          <h2 class="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5">
+            <i data-lucide="palette" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span data-i18n="appStyleTitle">شكل وتصميم التطبيق</span>
+          </h2>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-appstyle="emerald" class="app-style-btn py-2 px-2 rounded-xl text-[11px] font-bold border transition" data-i18n="styleEmerald">زمردي أصيل</button>
+            <button type="button" data-appstyle="gold" class="app-style-btn py-2 px-2 rounded-xl text-[11px] font-bold border transition" data-i18n="styleGold">ذهبي الحرمين</button>
+            <button type="button" data-appstyle="fajr" class="app-style-btn py-2 px-2 rounded-xl text-[11px] font-bold border transition" data-i18n="styleFajr">فجر سماوي</button>
+            <button type="button" data-appstyle="midnight" class="app-style-btn py-2 px-2 rounded-xl text-[11px] font-bold border transition" data-i18n="styleMidnight">وقار ليلي</button>
+          </div>
+        </section>
+
 
         <!-- Notifications & Lock Screen -->
         <section class="modern-card rounded-3xl p-3.5 space-y-2.5">
@@ -615,21 +652,7 @@
         </section>
 
         <!-- App Permissions -->
-        <section class="modern-card rounded-3xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <h2 class="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5">
-                <i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-600"></i>
-                <span data-i18n="bgVoiceSettingTitle">الأوامر الصوتية في الخلفية ("أثر")</span>
-              </h2>
-              <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed" data-i18n="bgVoiceSettingDesc">الاستماع المستمر لكلمة «أثر» لتنفيذ أوامرك حتى عند قفل الشاشة أو إغلاق التطبيق</p>
-            </div>
-            <label class="switch-label shrink-0">
-              <input type="checkbox" id="settingsBgVoiceToggle" class="sr-only" />
-              <span class="switch-track"></span>
-            </label>
-          </div>
-        </section>
+        
 
         <section class="modern-card rounded-3xl p-3.5 space-y-2">
           <h2 class="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5">
@@ -969,6 +992,39 @@
         <audio id="hifzAudioEl" playsinline preload="auto" class="hidden"></audio>
       </div>
 
+      
+      <!-- ==================== SCREEN: COMPLAINTS & SUGGESTIONS ==================== -->
+      <div id="screen-feedback" class="hidden flex-1 overflow-y-auto phone-scroll flex-col w-full px-3.5 pb-4 pt-2 space-y-2.5">
+        <header class="flex items-center justify-between">
+          <button type="button" id="backHomeFromFeedbackBtn" class="w-9 h-9 rounded-2xl modern-card flex items-center justify-center text-[#0F172A]" aria-label="رجوع">
+            <i data-lucide="arrow-right" class="w-4 h-4 rtl-back-icon"></i>
+          </button>
+          <h1 class="text-sm font-extrabold text-[#0F172A]" data-i18n="feedbackScreenTitle">الشكاوى والاقتراحات</h1>
+          <div class="w-9"></div>
+        </header>
+
+        <section class="modern-card rounded-3xl p-3.5 space-y-2.5">
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-fb-type="suggestion" class="fb-type-btn py-1.5 rounded-xl text-[11px] font-bold border bg-[#0F172A] text-white border-[#0F172A]" data-i18n="fbTypeSuggestion">اقتراح</button>
+            <button type="button" data-fb-type="complaint" class="fb-type-btn py-1.5 rounded-xl text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200" data-i18n="fbTypeComplaint">شكوى</button>
+            <button type="button" data-fb-type="bug" class="fb-type-btn py-1.5 rounded-xl text-[11px] font-bold border bg-slate-50 text-slate-700 border-slate-200" data-i18n="fbTypeBug">مشكلة تقنية</button>
+          </div>
+          <input type="text" id="fbSubjectInput" placeholder="عنوان الرسالة..." data-i18n-placeholder="fbSubjectPlaceholder" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-emerald-500" />
+          <textarea id="fbMessageInput" rows="3" placeholder="اكتب شكواك أو اقتراحك بالتفصيل ليصل لمنشئ التطبيق..." data-i18n-placeholder="fbMsgPlaceholder" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-emerald-500 resize-none"></textarea>
+          <input type="email" id="fbUserEmailInput" placeholder="بريدك الإلكتروني للمتابعة (اختياري)..." data-i18n-placeholder="fbEmailPlaceholder" class="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-emerald-500" />
+          <button type="button" id="fbSubmitBtn" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold shadow-sm hover:bg-emerald-700 transition" data-i18n="fbSubmitBtn">إرسال الطلب</button>
+          <p id="fbEmailStatusNote" class="text-[10px] text-slate-500 leading-relaxed" data-i18n="fbSyncNote">يُحفظ طلبك برقم متابعة خاص داخل التطبيق، ويمكن ربطه ببريدك الإلكتروني فور تزويدنا به.</p>
+        </section>
+
+        <section class="modern-card rounded-3xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold text-[#0F172A]" data-i18n="fbTicketsTitle">متابعة طلباتي والردود</h2>
+            <span id="fbTicketsCount" class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0</span>
+          </div>
+          <div id="fbTicketsList" class="space-y-2"></div>
+        </section>
+      </div>
+
       <!-- ==================== SCREEN: ABOUT US & VERSIONS ==================== -->
       <div id="screen-about" class="hidden flex-1 overflow-y-auto phone-scroll flex-col w-full px-3.5 pb-4 pt-2 space-y-2.5">
         <header class="flex items-center justify-between">
@@ -1187,6 +1243,10 @@
                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
                 <span data-i18n="permissionsTitle">أذونات التطبيق</span>
               </button>
+              <button type="button" id="drawerFeedbackLink" class="w-full text-start px-3 py-2.5 rounded-xl hover:bg-slate-50 font-bold text-xs flex items-center gap-2 text-slate-700">
+                <i data-lucide="message-square-plus" class="w-4 h-4 text-emerald-600"></i>
+                <span data-i18n="feedbackMenuTitle">الشكاوى والاقتراحات</span>
+              </button>
               <button type="button" id="drawerAboutLink" class="w-full text-start px-3 py-2.5 rounded-xl hover:bg-slate-50 font-bold text-xs flex items-center gap-2 text-slate-700">
                 <i data-lucide="info" class="w-4 h-4 text-emerald-600"></i>
                 <span data-i18n="aboutAndVersionsTitle">عن أثر والإصدارات</span>
@@ -1219,13 +1279,7 @@
             <button type="button" id="closeAtharAiBtn" class="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-sm font-bold">×</button>
           </div>
 
-          <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
-            <div class="min-w-0">
-              <div class="text-[11px] font-extrabold text-[#0F172A]" data-i18n="aiWakeTitle">الاستماع في الخلفية لكلمة "أثر"</div>
-              <div class="text-[9px] text-slate-500" data-i18n="aiWakeDesc">يعمل حتى عند إغلاق التطبيق أو قفل الشاشة وإعادة التشغيل (يتطلب إذن المايك)</div>
-            </div>
-            <button type="button" id="wakeWordToggleBtn" class="px-2.5 py-1 rounded-xl bg-slate-200 text-slate-700 text-[10px] font-extrabold shrink-0 transition">متوقف</button>
-          </div>
+          
 
           <div class="flex items-center justify-center py-1">
             <button type="button" id="aiMicListenBtn" class="w-16 h-16 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-800 text-white shadow-lg flex items-center justify-center transition relative">
@@ -1624,13 +1678,15 @@
       muezzinId: 'alafasy',
       customAdhanUrl: null,
       customAdhanName: null,
-      persistentNotif: false,
+      persistentNotif: true,
       bgVoiceWakeEnabled: false,
       lockScreenEnabled: true,
       preAdhanMin: 10,
       iqamahEnabled: true,
       iqamahMin: 15,
-      themeMode: 'auto',
+      themeMode: 'light',
+      appStyle: 'emerald',
+      feedbackTickets: [],
       alarms: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true },
       liveTimes: null,
       quranPage: 1,
@@ -1823,6 +1879,22 @@
         checkPermsBtn: 'طلب وفحص الأذونات الآن',
         aboutAndVersionsTitle: 'عن أثر والإصدارات',
         aboutAndVersionsSub: 'من نحن • سجل التحديثات (v2.6.0)',
+        appStyleTitle: 'شكل وتصميم التطبيق',
+        styleEmerald: 'زمردي أصيل',
+        styleGold: 'ذهبي الحرمين',
+        styleFajr: 'فجر سماوي',
+        styleMidnight: 'وقار ليلي',
+        feedbackMenuTitle: 'الشكاوى والاقتراحات',
+        feedbackScreenTitle: 'الشكاوى والاقتراحات',
+        fbTypeSuggestion: 'اقتراح',
+        fbTypeComplaint: 'شكوى',
+        fbTypeBug: 'مشكلة تقنية',
+        fbSubjectPlaceholder: 'عنوان الرسالة...',
+        fbMsgPlaceholder: 'اكتب شكواك أو اقتراحك بالتفصيل ليصل لمنشئ التطبيق...',
+        fbEmailPlaceholder: 'بريدك الإلكتروني للمتابعة (اختياري)...',
+        fbSubmitBtn: 'إرسال الطلب',
+        fbSyncNote: 'يُحفظ طلبك برقم متابعة خاص داخل التطبيق، ويمكن ربطه ببريدك الإلكتروني فور تزويدنا به.',
+        fbTicketsTitle: 'متابعة طلباتي والردود',
         aiWakeTitle: 'الاستماع في الخلفية لكلمة "أثر"',
         aiWakeDesc: 'يعمل حتى عند إغلاق التطبيق أو قفل الشاشة وإعادة التشغيل (يتطلب إذن المايك)',
         aiInputPlaceholder: 'اكتب أمرك هنا (مثلاً: افتح سورة الكهف)...',
@@ -1925,6 +1997,22 @@
         checkPermsBtn: 'Check & Request Permissions',
         aboutAndVersionsTitle: 'About Athar & Versions',
         aboutAndVersionsSub: 'Who We Are • Changelog (v2.6.0)',
+        appStyleTitle: 'App Theme & Style',
+        styleEmerald: 'Emerald Classic',
+        styleGold: 'Haramain Gold',
+        styleFajr: 'Fajr Sky',
+        styleMidnight: 'Calm Night',
+        feedbackMenuTitle: 'Complaints & Suggestions',
+        feedbackScreenTitle: 'Complaints & Suggestions',
+        fbTypeSuggestion: 'Suggestion',
+        fbTypeComplaint: 'Complaint',
+        fbTypeBug: 'Bug Report',
+        fbSubjectPlaceholder: 'Subject...',
+        fbMsgPlaceholder: 'Write your complaint or suggestion in detail...',
+        fbEmailPlaceholder: 'Your email for follow-up (optional)...',
+        fbSubmitBtn: 'Submit Request',
+        fbSyncNote: 'Your request is saved with a tracking ID inside the app and can be linked to your email once provided.',
+        fbTicketsTitle: 'My Requests & Replies',
         aiWakeTitle: 'Background Wake-Word ("Athar")',
         aiWakeDesc: 'Works even when app is closed, screen is locked, or after reboot (mic permission required)',
         aiInputPlaceholder: 'Type your command (e.g. Open Surah Al-Kahf)...',
@@ -2041,11 +2129,11 @@
       }
       if (typeof updateWakeToggleUI === 'function') updateWakeToggleUI();
       renderAboutScreen();
-      renderHome();
+      renderHome(); applyAppStyle(); fetchAndRenderWeather(false);
       renderSettings();
       renderSoundSettings();
       if (typeof renderKhatmah === 'function') renderKhatmah();
-      if (typeof renderHifz === 'function') renderHifz();
+      if (typeof renderHifz === 'function') renderHifz(); if (typeof fetchAndRenderWeather === 'function') fetchAndRenderWeather(true); if (typeof renderFeedbackTickets === 'function') renderFeedbackTickets();
       if (typeof syncAtharNativeService === 'function') syncAtharNativeService();
       if (window.lucide) lucide.createIcons();
     }
@@ -2222,7 +2310,7 @@
     function renderHome() {
       const times = state.liveTimes || computeFallbackPrayerTimes(new Date(), state.city);
       if (typeof updateQiyamCalculator === 'function') updateQiyamCalculator(times);
-      document.getElementById('homeCityLabel').textContent = getCityName(state.city);
+      document.getElementById('homeCityLabel').textContent = getCityName(state.city); fetchAndRenderWeather(false);
       document.getElementById('persistentBarCity').textContent = getCityName(state.city);
       document.getElementById('drawerCitySummary').textContent = getCityName(state.city);
 
@@ -2903,7 +2991,16 @@
       }
     });
 
-    document.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => { state.timeFormat = b.dataset.tf; persistState(); renderSettings(); renderHome(); }));
+    document.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
+      state.timeFormat = b.dataset.tf;
+      window._lastHomeListSig = null;
+      persistState();
+      renderSettings();
+      renderHome();
+      showToast(state.lang === 'en'
+        ? (state.timeFormat === '24' ? 'Switched to 24-hour format' : 'Switched to 12-hour format')
+        : (state.timeFormat === '24' ? 'تم التفعيل: نظام 24 ساعة' : 'تم التفعيل: نظام 12 ساعة'));
+    }));
     document.getElementById('muezzinSelect').addEventListener('change', (e) => {
       state.muezzinId = e.target.value; state.customAdhanUrl = null; state.customAdhanName = null;
       document.getElementById('customAdhanStatus').textContent = 'المصدر النشط: الأذان عالي الدقة';
@@ -2963,6 +3060,10 @@
     }
 
     async function checkAndRestoreAndroidOngoingNotif() {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AtharNative) {
+        if (typeof syncAtharNativeService === 'function') syncAtharNativeService();
+        return;
+      }
       const cap = getCapLocalNotif();
       if (!cap || !state.persistentNotif) return;
       try {
@@ -2975,6 +3076,10 @@
     }
 
     function syncSystemOngoingNotification(force) {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AtharNative) {
+        if (typeof syncAtharNativeService === 'function') syncAtharNativeService();
+        return;
+      }
       const capN = getCapLocalNotif();
       if (!state.persistentNotif) return;
       if (!capN && (!('Notification' in window) || Notification.permission !== 'granted')) return;
@@ -3576,9 +3681,28 @@
     }
 
     let aiSpeechRec = null;
-    function startAiVoiceListen() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    async function startAiVoiceListen() {
       const micBtn = document.getElementById('aiMicListenBtn');
+      const native = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AtharNative) || null;
+      if (native && typeof native.listenOnce === 'function') {
+        try {
+          if (micBtn) micBtn.classList.add('animate-pulse', 'ring-4', 'ring-emerald-300');
+          document.getElementById('aiMicStatus').textContent = state.lang === 'en' ? 'Listening... Speak clearly' : 'أسمعك الآن... تحدث بوضوح';
+          const res = await native.listenOnce({ lang: state.lang || 'ar' });
+          if (micBtn) micBtn.classList.remove('animate-pulse', 'ring-4', 'ring-emerald-300');
+          if (res && res.text) {
+            document.getElementById('aiCommandInput').value = res.text;
+            executeAtharAiCommand(res.text);
+          } else {
+            document.getElementById('aiMicStatus').textContent = state.lang === 'en' ? 'Tap mic and speak or type command' : 'اضغط المايك وتحدث أو اكتب أمرك';
+          }
+        } catch (e) {
+          if (micBtn) micBtn.classList.remove('animate-pulse', 'ring-4', 'ring-emerald-300');
+          document.getElementById('aiMicStatus').textContent = state.lang === 'en' ? 'Could not hear clearly, try again or type' : 'تعذر التقاط الصوت، حاول مجدداً أو اكتب أمرك';
+        }
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) {
         document.getElementById('aiMicStatus').textContent = 'المتصفح لا يدعم المايك هنا — اكتب أمرك أو اختر مثالاً بالأسفل';
         return;
@@ -3643,24 +3767,7 @@
       } catch (e) {}
     }
 
-    function updateWakeToggleUI() {
-      const isEn = state.lang === 'en';
-      const active = !!state.bgVoiceWakeEnabled || !!wakeWordEnabled;
-      const btn = document.getElementById('wakeWordToggleBtn');
-      const fab = document.getElementById('atharAiFab');
-      const setTog = document.getElementById('settingsBgVoiceToggle');
-      if (btn) {
-        btn.textContent = active ? (isEn ? 'Active ✓' : 'مفعّل ✓') : (isEn ? 'Off' : 'متوقف');
-        btn.className = active
-          ? 'px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[10px] font-extrabold shrink-0 transition'
-          : 'px-2.5 py-1 rounded-xl bg-slate-200 text-slate-700 text-[10px] font-extrabold shrink-0 transition';
-      }
-      if (setTog) setTog.checked = active;
-      if (fab) {
-        fab.classList.toggle('ring-2', active);
-        fab.classList.toggle('ring-amber-300', active);
-      }
-    }
+    function updateWakeToggleUI() {}
 
     function startWakeWordListener() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -3730,20 +3837,7 @@
       updateWakeToggleUI();
     }
 
-    document.getElementById('wakeWordToggleBtn').addEventListener('click', () => {
-      wakeWordEnabled = !wakeWordEnabled;
-      state.bgVoiceWakeEnabled = wakeWordEnabled;
-      saveState();
-      updateWakeToggleUI();
-      if (wakeWordEnabled) {
-        if (!window.Capacitor) startWakeWordListener();
-        showToast(state.lang === 'en' ? 'Background "Athar" wake-word enabled' : 'تم تفعيل الاستماع الدائم لكلمة "أثر"');
-      } else {
-        if (typeof stopWakeWordListener === 'function') stopWakeWordListener();
-        showToast(state.lang === 'en' ? 'Background "Athar" wake-word disabled' : 'تم إيقاف الاستماع الدائم');
-      }
-      syncAtharNativeService();
-    });
+    
 
     document.getElementById('atharAiFab').addEventListener('click', () => {
       document.getElementById('atharAiModal').classList.remove('hidden');
@@ -4699,7 +4793,200 @@
 
 
 
-    function syncAtharNativeService() {
+    
+    // ==================== LIVE WEATHER (OPEN-METEO OFFICIAL NWP) ====================
+    const WEATHER_CACHE = {};
+    function weatherCodeInfo(code, isEn) {
+      if (code === 0) return { icon: '☀️', text: isEn ? 'Clear' : 'صحو' };
+      if (code <= 3) return { icon: '⛅', text: isEn ? 'Partly Cloudy' : 'غائم جزئياً' };
+      if (code <= 48) return { icon: '🌫️', text: isEn ? 'Foggy' : 'ضباب' };
+      if (code <= 67) return { icon: '🌧️', text: isEn ? 'Rain' : 'أمطار' };
+      if (code <= 82) return { icon: '🌦️', text: isEn ? 'Showers' : 'زخات مطر' };
+      if (code >= 95) return { icon: '⛈️', text: isEn ? 'Thunderstorm' : 'عاصفة رعدية' };
+      return { icon: '🌤️', text: isEn ? 'Fair' : 'معتدل' };
+    }
+
+    async function fetchAndRenderWeather(force) {
+      const pill = document.getElementById('homeWeatherPill');
+      if (!pill || !state.city) return;
+      const key = `${state.city.id}_${state.lang}`;
+      const cached = WEATHER_CACHE[state.city.id];
+      const now = Date.now();
+      let data = cached && (now - cached.ts < 30 * 60 * 1000) && !force ? cached.data : null;
+      if (!data) {
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.city.lat}&longitude=${state.city.lng}&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m&timezone=auto`;
+          const res = await fetch(url);
+          if (res.ok) {
+            const j = await res.json();
+            if (j && j.current) {
+              data = j.current;
+              WEATHER_CACHE[state.city.id] = { ts: now, data };
+            }
+          }
+        } catch (e) {}
+      }
+      if (!data) return;
+      const isEn = state.lang === 'en';
+      const info = weatherCodeInfo(Number(data.weather_code || 0), isEn);
+      document.getElementById('weatherEmoji').textContent = info.icon;
+      document.getElementById('weatherTemp').textContent = `${Math.round(data.temperature_2m)}°C`;
+      document.getElementById('weatherCond').textContent = info.text;
+      pill.dataset.humidity = data.relative_humidity_2m ?? '--';
+      pill.dataset.wind = data.wind_speed_10m ?? '--';
+    }
+
+    const weatherPillEl = document.getElementById('homeWeatherPill');
+    if (weatherPillEl) {
+      weatherPillEl.addEventListener('click', () => {
+        const hum = weatherPillEl.dataset.humidity || '--';
+        const wind = weatherPillEl.dataset.wind || '--';
+        const cond = document.getElementById('weatherCond').textContent;
+        const temp = document.getElementById('weatherTemp').textContent;
+        showToast(state.lang === 'en'
+          ? `${getCityName(state.city)}: ${temp} (${cond}) • Humidity ${hum}% • Wind ${wind} km/h`
+          : `طقس ${getCityName(state.city)}: ${temp} (${cond}) • الرطوبة ${hum}% • الرياح ${wind} كم/س`);
+        fetchAndRenderWeather(true);
+      });
+    }
+
+    // ==================== APP VISUAL STYLE THEMES ====================
+    function applyAppStyle() {
+      const style = state.appStyle || 'emerald';
+      const hero = document.getElementById('heroCardSection');
+      if (hero) {
+        hero.classList.remove('style-gold', 'style-fajr', 'style-midnight');
+        if (style !== 'emerald') hero.classList.add('style-' + style);
+      }
+      document.querySelectorAll('.app-style-btn').forEach(b => {
+        const active = b.dataset.appstyle === style;
+        b.className = `app-style-btn py-2 px-2 rounded-xl text-[11px] font-bold border transition ${active ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-slate-50 text-slate-700 border-slate-200'}`;
+      });
+    }
+    document.querySelectorAll('.app-style-btn').forEach(b => b.addEventListener('click', () => {
+      state.appStyle = b.dataset.appstyle;
+      persistState();
+      applyAppStyle();
+      showToast(state.lang === 'en' ? 'App theme updated' : 'تم تغيير شكل التطبيق');
+    }));
+
+    // ==================== HORIZONTAL SWIPE BETWEEN MAIN TABS ====================
+    (function setupSwipeNav() {
+      const shell = document.body;
+      let sx = 0, sy = 0;
+      shell.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+      }, { passive: true });
+      shell.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+        if (state.screen === 'quran' && state.quranZoom > 1.05) return;
+        const drawer = document.getElementById('sideDrawerBackdrop');
+        if (drawer && !drawer.classList.contains('hidden')) return;
+        const tabs = ['home', 'quran', 'settings'];
+        const curIdx = tabs.indexOf(state.screen);
+        if (curIdx === -1) return;
+        const isRtl = document.documentElement.dir !== 'ltr';
+        const step = isRtl ? (dx > 0 ? 1 : -1) : (dx < 0 ? 1 : -1);
+        const nextIdx = curIdx + step;
+        if (nextIdx >= 0 && nextIdx < tabs.length) {
+          navigateTo(tabs[nextIdx]);
+        }
+      }, { passive: true });
+    })();
+
+    // ==================== COMPLAINTS & SUGGESTIONS ====================
+    const DEVELOPER_FEEDBACK_EMAIL = ''; // سيتم ربطه ببريد المنشئ فور تزويدنا به
+    let selectedFbType = 'suggestion';
+
+    document.querySelectorAll('.fb-type-btn').forEach(btn => btn.addEventListener('click', () => {
+      selectedFbType = btn.dataset.fbType;
+      document.querySelectorAll('.fb-type-btn').forEach(b => {
+        const active = b.dataset.fbType === selectedFbType;
+        b.className = `fb-type-btn py-1.5 rounded-xl text-[11px] font-bold border ${active ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-slate-50 text-slate-700 border-slate-200'}`;
+      });
+    }));
+
+    function renderFeedbackTickets() {
+      const list = document.getElementById('fbTicketsList');
+      const countEl = document.getElementById('fbTicketsCount');
+      if (!list) return;
+      const tickets = Array.isArray(state.feedbackTickets) ? state.feedbackTickets : [];
+      if (countEl) countEl.textContent = String(tickets.length);
+      const isEn = state.lang === 'en';
+      if (!tickets.length) {
+        list.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-3">${isEn ? 'No requests submitted yet.' : 'لا توجد طلبات مرسلة بعد.'}</p>`;
+        return;
+      }
+      list.innerHTML = tickets.map(t => {
+        const typeLabel = t.type === 'complaint' ? (isEn ? 'Complaint' : 'شكوى') : (t.type === 'bug' ? (isEn ? 'Bug' : 'مشكلة تقنية') : (isEn ? 'Suggestion' : 'اقتراح'));
+        const statusLabel = t.reply ? (isEn ? 'Replied' : 'تم الرد') : (isEn ? 'Pending Review' : 'بانتظار المراجعة');
+        const statusCls = t.reply ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200';
+        return `
+          <div class="rounded-2xl border border-slate-200 p-3 space-y-1.5 bg-slate-50/70">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold text-slate-500">#${t.id} • ${typeLabel}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusCls}">${statusLabel}</span>
+            </div>
+            <div class="text-xs font-extrabold text-[#0F172A]">${t.subject}</div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${t.message}</p>
+            <div class="text-[9.5px] text-slate-400">${t.date}</div>
+            ${t.reply ? `<div class="mt-1.5 rounded-xl bg-emerald-50 border border-emerald-200 p-2 text-[11px] text-emerald-900"><strong>${isEn ? 'Developer Reply:' : 'رد المنشئ:'}</strong> ${t.reply}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    const drawerFbLink = document.getElementById('drawerFeedbackLink');
+    if (drawerFbLink) drawerFbLink.addEventListener('click', () => { closeDrawer(); navigateTo('feedback'); renderFeedbackTickets(); });
+    const backFbBtn = document.getElementById('backHomeFromFeedbackBtn');
+    if (backFbBtn) backFbBtn.addEventListener('click', () => navigateTo('home'));
+
+    const fbSubmitBtn = document.getElementById('fbSubmitBtn');
+    if (fbSubmitBtn) {
+      fbSubmitBtn.addEventListener('click', async () => {
+        const isEn = state.lang === 'en';
+        const subject = (document.getElementById('fbSubjectInput').value || '').trim();
+        const message = (document.getElementById('fbMessageInput').value || '').trim();
+        const userEmail = (document.getElementById('fbUserEmailInput').value || '').trim();
+        if (!subject || !message) {
+          showToast(isEn ? 'Please enter subject and message' : 'يرجى كتابة العنوان والتفاصيل');
+          return;
+        }
+        const ticketId = 'ATH-' + Math.floor(1000 + Math.random() * 9000);
+        const ticket = {
+          id: ticketId,
+          type: selectedFbType,
+          subject,
+          message,
+          userEmail,
+          date: new Date().toLocaleString(isEn ? 'en-US' : 'ar-SA'),
+          reply: ''
+        };
+        if (!Array.isArray(state.feedbackTickets)) state.feedbackTickets = [];
+        state.feedbackTickets.unshift(ticket);
+        persistState();
+        renderFeedbackTickets();
+        document.getElementById('fbSubjectInput').value = '';
+        document.getElementById('fbMessageInput').value = '';
+        if (DEVELOPER_FEEDBACK_EMAIL) {
+          try {
+            await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(DEVELOPER_FEEDBACK_EMAIL)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ _subject: `[Athar ${ticketId}] ${subject}`, type: selectedFbType, message, reply_to: userEmail || 'none' })
+            });
+          } catch (e) {}
+        }
+        showToast(isEn ? `Request #${ticketId} saved!` : `تم تسجيل طلبك برقم #${ticketId}`);
+      });
+    }
+
+function syncAtharNativeService() {
       const native = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AtharNative) || null;
       if (!native) return;
       try {
@@ -4713,6 +5000,7 @@
           city: getCityName(state.city),
           hijri: hijri,
           lang: state.lang || 'ar',
+          timeFormat: state.timeFormat || '12',
           persistentNotif: Boolean(state.persistentNotif),
           qiyamEnabled: Boolean(state.qiyamAlarmEnabled),
           qiyamMin: qInfo ? Math.floor(qInfo.totalMin) : -1,
@@ -4727,25 +5015,12 @@
       } catch (e) {}
     }
 
-    const settingsBgVoiceToggleEl = document.getElementById('settingsBgVoiceToggle');
-    if (settingsBgVoiceToggleEl) {
-      settingsBgVoiceToggleEl.addEventListener('change', (e) => {
-        state.bgVoiceWakeEnabled = !!e.target.checked;
-        wakeWordEnabled = state.bgVoiceWakeEnabled;
-        saveState();
-        updateWakeToggleUI();
-        if (state.bgVoiceWakeEnabled && !window.Capacitor) startWakeWordListener();
-        syncAtharNativeService();
-        showToast(state.lang === 'en'
-          ? (state.bgVoiceWakeEnabled ? 'Background voice wake "Athar" enabled' : 'Background voice wake disabled')
-          : (state.bgVoiceWakeEnabled ? 'تم تفعيل الاستماع في الخلفية لكلمة «أثر»' : 'تم إيقاف الاستماع في الخلفية'));
-      });
-    }
+
 
     window.addEventListener('atharNativeVoiceCommand', (ev) => {
       const cmd = (ev && ev.detail ? String(ev.detail) : '').trim();
-      if (cmd && typeof executeAiCommand === 'function') {
-        executeAiCommand(cmd);
+      if (cmd && typeof executeAtharAiCommand === 'function') {
+        executeAtharAiCommand(cmd);
       }
     });
 
