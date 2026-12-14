@@ -1,0 +1,10 @@
+{
+  "name": "أثر — مواقيت الصلاة والقرآن",
+  "short_name": "أثر",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#059669",
+  "lang": "ar",
+  "dir": "rtl"
+}

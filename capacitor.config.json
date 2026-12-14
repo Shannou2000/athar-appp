@@ -1,0 +1,13 @@
+{
+  "appId": "com.athar.prayerapp",
+  "appName": "أثر",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": true
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#059669"
+    }
+  }
+}
