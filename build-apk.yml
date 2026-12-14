@@ -21,14 +21,15 @@ jobs:
         run: |
           npm install
           npx cap add android
-      - name: Inject Real Android Permissions & Custom Athar Icons
+      - name: Inject Real Android Permissions, Custom Icons & Bundled Adhan Sound
         run: |
+          mkdir -p android/app/src/main/res/raw
+          curl -sL "https://cdn.aladhan.com/audio/adhans/a7.mp3" -o android/app/src/main/res/raw/adhan.mp3 || true
           pip install pillow || true
           python3 - << 'PYEOF'
           import os
           from PIL import Image, ImageDraw
 
-          # 1. Inject Android Permissions
           p = 'android/app/src/main/AndroidManifest.xml'
           with open(p, 'r') as f:
               m = f.read()
@@ -48,7 +49,6 @@ jobs:
           with open(p, 'w') as f:
               f.write(m)
 
-          # 2. Generate Custom Launcher Icons from www/app-icon.png
           if os.path.exists('www/app-icon.png'):
               base_icon = Image.open('www/app-icon.png').convert('RGBA')
               sizes = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
@@ -62,12 +62,10 @@ jobs:
                   fg = base_icon.resize((fg_sz, fg_sz), Image.LANCZOS)
                   fg.save(f'{res_dir}/ic_launcher_foreground.png')
 
-          # 3. Generate Clean White Monochrome Notification Icon (ic_stat_athar.png)
           draw_dir = 'android/app/src/main/res/drawable'
           os.makedirs(draw_dir, exist_ok=True)
           stat = Image.new('RGBA', (96, 96), (0, 0, 0, 0))
           dr = ImageDraw.Draw(stat)
-          # Crescent moon silhouette in pure white for Android status bar
           dr.ellipse([14, 14, 82, 82], fill=(255, 255, 255, 255))
           dr.ellipse([30, 10, 90, 70], fill=(0, 0, 0, 0))
           stat.save(f'{draw_dir}/ic_stat_athar.png')

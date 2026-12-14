@@ -2225,7 +2225,7 @@
               title: state.lang === 'en' ? `Athar • ${prayerLabel} Adhan` : `أثر • حان موعد أذان ${prayerLabel}`,
               body: getCityName(state.city),
               schedule: { at: new Date(Date.now() + 300) },
-              channelId: 'athar-adhan-channel'
+              channelId: 'athar-adhan-channel-v2', sound: 'adhan'
             }]
           });
         } catch (e) {}
@@ -2414,10 +2414,18 @@
                 title: state.lang === 'en' ? 'Athar Notifications Active' : 'تطبيق أثر — الإشعارات مفعّلة ✓',
                 body: state.lang === 'en' ? 'Prayer & Qiyam alerts are now enabled on your phone.' : 'ستصلك تنبيهات الصلاة والثلث الأخير على هاتفك بإذن الله.',
                 schedule: { at: new Date(Date.now() + 1000) },
-                channelId: 'athar-adhan-channel'
+                channelId: 'athar-adhan-channel-v2', sound: 'adhan'
               }]
             });
             scheduleNativeAndroidNotifications();
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+          window.Capacitor.Plugins.App.addListener('appStateChange', ({ isActive }) => {
+            if (isActive) {
+              syncSystemOngoingNotification(true);
+              scheduleNativeAndroidNotifications();
+            }
+          });
+        }
           }
         } catch (e) {}
       }
@@ -4641,7 +4649,7 @@
               title: state.lang === 'en' ? `Athar • ${getPrayerName(pMeta)} Adhan` : `أثر • حان موعد أذان ${getPrayerName(pMeta)}`,
               body: getCityName(state.city),
               schedule: { at: target, allowWhileIdle: true },
-              channelId: 'athar-adhan-channel'
+              channelId: 'athar-adhan-channel-v2', sound: 'adhan'
             });
           }
         });
@@ -4669,7 +4677,7 @@
       const cap = getCapLocalNotif();
       if (!cap) return;
       try {
-        await cap.createChannel({ id: 'athar-adhan-channel', name: 'أذان أثر', importance: 5, sound: 'default', vibration: true });
+        await cap.createChannel({ id: 'athar-adhan-channel-v2', name: 'أذان أثر', importance: 5, sound: 'adhan', vibration: true });
         await cap.createChannel({ id: 'athar-qiyam-channel', name: 'تنبيه الثلث الأخير', importance: 4, sound: 'default', vibration: true });
         await cap.createChannel({ id: 'athar-ongoing-channel', name: 'إشعار الصلاة الثابت', importance: 2, sound: null, vibration: false });
         scheduleNativeAndroidNotifications();
