@@ -44,6 +44,31 @@
       from { opacity: 0; transform: scale(0.95) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
+    @keyframes atharDrawerSlideRtl {
+      from { opacity: 0; transform: translateX(36px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes atharDrawerSlideLtr {
+      from { opacity: 0; transform: translateX(-36px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes atharDrawerItemIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    #sideDrawerBackdrop:not(.hidden) #sideDrawerPanel {
+      animation: atharDrawerSlideRtl 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html[dir="ltr"] #sideDrawerBackdrop:not(.hidden) #sideDrawerPanel {
+      animation: atharDrawerSlideLtr 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #sideDrawerBackdrop:not(.hidden) #sideDrawerPanel nav button {
+      animation: atharDrawerItemIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #sideDrawerBackdrop:not(.hidden) #sideDrawerPanel nav button:nth-child(1) { animation-delay: 0.04s; }
+    #sideDrawerBackdrop:not(.hidden) #sideDrawerPanel nav button:nth-child(2) { animation-delay: 0.08s; }
+    #sideDrawerBackdrop:not(.hidden) #sideDrawerPanel nav button:nth-child(3) { animation-delay: 0.12s; }
+    #sideDrawerBackdrop:not(.hidden) #sideDrawerPanel nav button:nth-child(4) { animation-delay: 0.16s; }
     .athar-screen-enter {
       animation: atharScreenIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -285,8 +310,9 @@
 <body class="min-h-screen bg-[#05080f] flex items-center justify-center p-2 sm:p-4">
   <script>
     (function() {
-      var isCap = Boolean(window.Capacitor && (typeof window.Capacitor.isNativePlatform !== 'function' || window.Capacitor.isNativePlatform()));
-      var isMobileWidth = window.innerWidth <= 520 && !window.frameElement;
+      var isCap = Boolean(window.Capacitor || (window.location.hostname === 'localhost' && !window.frameElement));
+      var isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+      var isMobileWidth = (window.innerWidth <= 600 || isMobileUA) && !window.frameElement;
       if (isCap || isMobileWidth) {
         document.body.classList.add('native-mobile-mode');
       }
@@ -302,7 +328,7 @@
     <div id="phoneViewport" class="phone-screen">
 
       <!-- Status Bar with Punch-hole Camera -->
-      <div class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-bold bg-[#F8FAFC] text-[#0F172A] select-none shrink-0 z-30">
+      <div id="phoneStatusBar" class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] font-bold bg-[#F8FAFC] text-[#0F172A] select-none shrink-0 z-30">
         <span id="phoneStatusClock" class="tabular-nums w-12 text-right">19:26</span>
         <div class="w-3 h-3 rounded-full bg-[#09090b] ring-1 ring-black/15 flex items-center justify-center">
           <div class="w-1 h-1 rounded-full bg-[#1e293b]"></div>
@@ -590,6 +616,22 @@
 
         <!-- App Permissions -->
         <section class="modern-card rounded-3xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5">
+                <i data-lucide="mic" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span data-i18n="bgVoiceSettingTitle">الأوامر الصوتية في الخلفية ("أثر")</span>
+              </h2>
+              <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed" data-i18n="bgVoiceSettingDesc">الاستماع المستمر لكلمة «أثر» لتنفيذ أوامرك حتى عند قفل الشاشة أو إغلاق التطبيق</p>
+            </div>
+            <label class="switch-label shrink-0">
+              <input type="checkbox" id="settingsBgVoiceToggle" class="sr-only" />
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="modern-card rounded-3xl p-3.5 space-y-2">
           <h2 class="text-xs font-extrabold text-[#0F172A] flex items-center gap-1.5">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
             <span data-i18n="permissionsTitle">أذونات التطبيق</span>
@@ -618,7 +660,7 @@
               </div>
               <div class="min-w-0">
                 <div class="text-xs font-extrabold text-[#0F172A]" data-i18n="aboutAndVersionsTitle">عن أثر والإصدارات</div>
-                <div class="text-[10px] text-slate-500 truncate" data-i18n="aboutAndVersionsSub">من نحن • سجل التحديثات (v2.4.0)</div>
+                <div class="text-[10px] text-slate-500 truncate" data-i18n="aboutAndVersionsSub">من نحن • سجل التحديثات (v2.6.0)</div>
               </div>
             </div>
             <i data-lucide="chevron-left" class="w-4 h-4 text-slate-400 shrink-0 rtl-flip-icon"></i>
@@ -948,7 +990,7 @@
           </div>
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-extrabold">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span data-i18n="currentVersionBadge">الإصدار الحالي v2.4.0</span>
+            <span data-i18n="currentVersionBadge">الإصدار الحالي v2.6.0</span>
           </div>
         </section>
 
@@ -1133,11 +1175,7 @@
               <button type="button" id="closeDrawerBtn" class="p-1.5 rounded-xl bg-slate-100 text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <nav class="space-y-1.5">
-                            <button type="button" id="drawerHifzLink" class="w-full text-start px-3 py-2.5 rounded-xl hover:bg-slate-50 font-bold text-xs flex items-center gap-2 text-slate-700">
-                <i data-lucide="repeat" class="w-4 h-4 text-emerald-600"></i>
-                <span data-i18n="hifzScreenTitle">مُعين الحفظ والمراجعة</span>
-              </button>
-              <button type="button" id="drawerSoundLink" class="w-full text-start px-3 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center gap-2">
+                            <button type="button" id="drawerSoundLink" class="w-full text-start px-3 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center gap-2">
                 <i data-lucide="volume-2" class="w-4 h-4 text-emerald-600"></i>
                 <span data-i18n="soundTitle">الصوت</span>
               </button>
@@ -1183,8 +1221,8 @@
 
           <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2">
             <div class="min-w-0">
-              <div class="text-[11px] font-extrabold text-[#0F172A]">الاستماع التلقائي لكلمة "أثر"</div>
-              <div class="text-[9px] text-slate-500">قل "أثر" ثم أمرك بدون لمس الشاشة (يتطلب إذن المايك مرة واحدة)</div>
+              <div class="text-[11px] font-extrabold text-[#0F172A]" data-i18n="aiWakeTitle">الاستماع في الخلفية لكلمة "أثر"</div>
+              <div class="text-[9px] text-slate-500" data-i18n="aiWakeDesc">يعمل حتى عند إغلاق التطبيق أو قفل الشاشة وإعادة التشغيل (يتطلب إذن المايك)</div>
             </div>
             <button type="button" id="wakeWordToggleBtn" class="px-2.5 py-1 rounded-xl bg-slate-200 text-slate-700 text-[10px] font-extrabold shrink-0 transition">متوقف</button>
           </div>
@@ -1196,16 +1234,12 @@
           </div>
 
           <div class="flex items-center gap-1.5">
-            <input type="text" id="aiCommandInput" placeholder="اكتب أمرك هنا (مثلاً: افتح سورة الكهف)..." class="flex-1 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-emerald-500" />
-            <button type="button" id="aiCommandSendBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">تنفيذ</button>
+            <input type="text" id="aiCommandInput" placeholder="اكتب أمرك هنا (مثلاً: افتح سورة الكهف)..." data-i18n-placeholder="aiInputPlaceholder" class="flex-1 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-[#0F172A] focus:outline-none focus:border-emerald-500" />
+            <button type="button" id="aiCommandSendBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0" data-i18n="aiExecuteBtn">تنفيذ</button>
           </div>
 
           <div class="flex flex-wrap gap-1.5" id="aiQuickChips">
-            <button type="button" data-ai-cmd="شغل سورة البقرة آية ٢٥٥" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">شغل سورة البقرة آية ٢٥٥</button>
-            <button type="button" data-ai-cmd="افتح سورة الكهف" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">افتح سورة الكهف</button>
-            <button type="button" data-ai-cmd="تلاوة سورة يس" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">تلاوة سورة يس</button>
-            <button type="button" data-ai-cmd="متى صلاة الفجر" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">متى صلاة الفجر</button>
-            <button type="button" data-ai-cmd="الوضع الليلي" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold">الوضع الليلي</button>
+            <button type="button" id="aiSingleExampleChip" data-ai-cmd="افتح سورة الكهف" class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">مثال: افتح سورة الكهف</button>
           </div>
 
           <div id="aiResponseBox" class="hidden rounded-2xl bg-emerald-50/80 border border-emerald-200 px-3 py-2 text-[11px] font-bold text-emerald-900 leading-relaxed"></div>
@@ -1591,6 +1625,7 @@
       customAdhanUrl: null,
       customAdhanName: null,
       persistentNotif: false,
+      bgVoiceWakeEnabled: false,
       lockScreenEnabled: true,
       preAdhanMin: 10,
       iqamahEnabled: true,
@@ -1649,7 +1684,7 @@
 
     const APP_VERSIONS = [
       {
-        version: 'v2.4.0',
+        version: 'v2.6.0',
         dateAr: 'الإصدار الحالي',
         dateEn: 'Current Release',
         current: true,
@@ -1787,9 +1822,16 @@
         notifPermission: 'الإشعارات',
         checkPermsBtn: 'طلب وفحص الأذونات الآن',
         aboutAndVersionsTitle: 'عن أثر والإصدارات',
-        aboutAndVersionsSub: 'من نحن • سجل التحديثات (v2.4.0)',
+        aboutAndVersionsSub: 'من نحن • سجل التحديثات (v2.6.0)',
+        aiWakeTitle: 'الاستماع في الخلفية لكلمة "أثر"',
+        aiWakeDesc: 'يعمل حتى عند إغلاق التطبيق أو قفل الشاشة وإعادة التشغيل (يتطلب إذن المايك)',
+        aiInputPlaceholder: 'اكتب أمرك هنا (مثلاً: افتح سورة الكهف)...',
+        aiExecuteBtn: 'تنفيذ',
+        aiExampleChip: 'مثال: افتح سورة الكهف',
+        bgVoiceSettingTitle: 'الأوامر الصوتية في الخلفية ("أثر")',
+        bgVoiceSettingDesc: 'الاستماع المستمر لكلمة «أثر» لتنفيذ أوامرك حتى عند قفل الشاشة أو إغلاق التطبيق',
         aboutScreenTitle: 'عن أثر والإصدارات',
-        currentVersionBadge: 'الإصدار الحالي v2.4.0',
+        currentVersionBadge: 'الإصدار الحالي v2.6.0',
         whoWeAreTitle: 'من نحن',
         whoWeAreBody: '«أثر» رفيق عبادة يومي صُمّم بعناية ليكون هادئاً، خالياً من الإعلانات والمشتتات، ويجمع بين دقة مواقيت الصلاة، وتلاوة المصحف الشريف، ومنبه الثلث الأخير من الليل، وخطط الختمة اليومية في تجربة واحدة تحترم خصوصيتك وتحفظ بياناتك على جهازك فقط.',
         pillarAccuracy: 'دقة المواقيت',
@@ -1882,9 +1924,16 @@
         notifPermission: 'Notifications',
         checkPermsBtn: 'Check & Request Permissions',
         aboutAndVersionsTitle: 'About Athar & Versions',
-        aboutAndVersionsSub: 'Who We Are • Changelog (v2.4.0)',
+        aboutAndVersionsSub: 'Who We Are • Changelog (v2.6.0)',
+        aiWakeTitle: 'Background Wake-Word ("Athar")',
+        aiWakeDesc: 'Works even when app is closed, screen is locked, or after reboot (mic permission required)',
+        aiInputPlaceholder: 'Type your command (e.g. Open Surah Al-Kahf)...',
+        aiExecuteBtn: 'Run',
+        aiExampleChip: 'Example: Open Surah Al-Kahf',
+        bgVoiceSettingTitle: 'Background Voice Commands ("Athar")',
+        bgVoiceSettingDesc: 'Always listen for "Athar" to run commands even when the screen is locked or app is closed',
         aboutScreenTitle: 'About & Versions',
-        currentVersionBadge: 'Current Version v2.4.0',
+        currentVersionBadge: 'Current Version v2.6.0',
         whoWeAreTitle: 'Who We Are',
         whoWeAreBody: 'Athar is a calm, ad-free daily worship companion built to unite accurate prayer times, the Holy Quran, Last Third of the Night alerts, and daily Khatmah tracking in one distraction-free experience that keeps all your preferences locally on your device.',
         pillarAccuracy: 'Accurate Times',
@@ -1981,11 +2030,23 @@
         if (!sel) return;
         Array.from(sel.options).forEach(opt => { if (qToneLabels[opt.value]) opt.textContent = qToneLabels[opt.value]; });
       });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (I18N[state.lang] && I18N[state.lang][key]) el.placeholder = I18N[state.lang][key];
+      });
+      const exChip = document.getElementById('aiSingleExampleChip');
+      if (exChip) {
+        exChip.textContent = isEn ? 'Example: Open Surah Al-Kahf' : 'مثال: افتح سورة الكهف';
+        exChip.setAttribute('data-ai-cmd', isEn ? 'Open Surah Al-Kahf' : 'افتح سورة الكهف');
+      }
+      if (typeof updateWakeToggleUI === 'function') updateWakeToggleUI();
       renderAboutScreen();
       renderHome();
       renderSettings();
       renderSoundSettings();
       if (typeof renderKhatmah === 'function') renderKhatmah();
+      if (typeof renderHifz === 'function') renderHifz();
+      if (typeof syncAtharNativeService === 'function') syncAtharNativeService();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2417,7 +2478,7 @@
                 channelId: 'athar-adhan-channel-v2', sound: 'adhan'
               }]
             });
-            scheduleNativeAndroidNotifications();
+            scheduleNativeAndroidNotifications(); syncAtharNativeService();
         if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
           window.Capacitor.Plugins.App.addListener('appStateChange', ({ isActive }) => {
             if (isActive) {
@@ -2500,7 +2561,7 @@
 
     document.getElementById('saveCityBtn').addEventListener('click', () => {
       const found = CITIES.find(c => c.id === document.getElementById('settingsCitySelect').value);
-      if (found) { state.city = found; persistState(); fetchLivePrayerTimes(); renderSettings(); showToast(`تم حفظ المدينة: ${found.name}`); }
+      if (found) { state.city = found; persistState(); if (typeof syncAtharNativeService === "function") syncAtharNativeService(); fetchLivePrayerTimes(); renderSettings(); showToast(`تم حفظ المدينة: ${found.name}`); }
     });
     document.getElementById('gpsDetectBtn').addEventListener('click', async () => {
       showToast('جاري تحديد موقعك...');
@@ -2515,8 +2576,9 @@
         persistState();
         renderSettings();
         function applyNativeMobileLayout() {
-      const isCap = Boolean(window.Capacitor && (typeof window.Capacitor.isNativePlatform !== 'function' || window.Capacitor.isNativePlatform()));
-      const isSmallTouch = window.innerWidth <= 520 && !window.frameElement;
+      const isCap = Boolean(window.Capacitor || (window.location.hostname === 'localhost' && !window.frameElement));
+      const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+      const isSmallTouch = (window.innerWidth <= 600 || isMobileUA) && !window.frameElement;
       if (isCap || isSmallTouch) {
         document.body.classList.add('native-mobile-mode');
         return true;
@@ -2702,8 +2764,7 @@
     }
 
     document.getElementById('backHomeFromHifzBtn').addEventListener('click', () => { stopHifzPlayback(); navigateTo('home'); });
-    document.getElementById('drawerHifzLink').addEventListener('click', () => navigateTo('hifz'));
-    document.getElementById('openHifzFromQuranBtn').addEventListener('click', (e) => {
+        document.getElementById('openHifzFromQuranBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       // Match current Surah from Quran page
       let curSurah = 1;
@@ -3325,7 +3386,7 @@
         void el.offsetWidth;
         el.style.animation = '';
       });
-      splashTimer = setTimeout(hideSplashIntro, 6000);
+      splashTimer = setTimeout(hideSplashIntro, 2800);
     }
     document.getElementById('atharSplashScreen').addEventListener('click', hideSplashIntro);
     document.getElementById('replaySplashBtn').addEventListener('click', () => {
@@ -3583,17 +3644,21 @@
     }
 
     function updateWakeToggleUI() {
+      const isEn = state.lang === 'en';
+      const active = !!state.bgVoiceWakeEnabled || !!wakeWordEnabled;
       const btn = document.getElementById('wakeWordToggleBtn');
       const fab = document.getElementById('atharAiFab');
+      const setTog = document.getElementById('settingsBgVoiceToggle');
       if (btn) {
-        btn.textContent = wakeWordEnabled ? 'مفعّل ✓' : 'متوقف';
-        btn.className = wakeWordEnabled
+        btn.textContent = active ? (isEn ? 'Active ✓' : 'مفعّل ✓') : (isEn ? 'Off' : 'متوقف');
+        btn.className = active
           ? 'px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[10px] font-extrabold shrink-0 transition'
           : 'px-2.5 py-1 rounded-xl bg-slate-200 text-slate-700 text-[10px] font-extrabold shrink-0 transition';
       }
+      if (setTog) setTog.checked = active;
       if (fab) {
-        fab.classList.toggle('ring-2', wakeWordEnabled);
-        fab.classList.toggle('ring-amber-300', wakeWordEnabled);
+        fab.classList.toggle('ring-2', active);
+        fab.classList.toggle('ring-amber-300', active);
       }
     }
 
@@ -3666,8 +3731,18 @@
     }
 
     document.getElementById('wakeWordToggleBtn').addEventListener('click', () => {
-      if (wakeWordEnabled) stopWakeWordListener();
-      else { wakeWordEnabled = true; startWakeWordListener(); }
+      wakeWordEnabled = !wakeWordEnabled;
+      state.bgVoiceWakeEnabled = wakeWordEnabled;
+      saveState();
+      updateWakeToggleUI();
+      if (wakeWordEnabled) {
+        if (!window.Capacitor) startWakeWordListener();
+        showToast(state.lang === 'en' ? 'Background "Athar" wake-word enabled' : 'تم تفعيل الاستماع الدائم لكلمة "أثر"');
+      } else {
+        if (typeof stopWakeWordListener === 'function') stopWakeWordListener();
+        showToast(state.lang === 'en' ? 'Background "Athar" wake-word disabled' : 'تم إيقاف الاستماع الدائم');
+      }
+      syncAtharNativeService();
     });
 
     document.getElementById('atharAiFab').addEventListener('click', () => {
@@ -4622,6 +4697,57 @@
 
     document.getElementById('goToHifzBtn').addEventListener('click', () => navigateTo('hifz'));
 
+
+
+    function syncAtharNativeService() {
+      const native = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AtharNative) || null;
+      if (!native) return;
+      try {
+        const times = state.liveTimes || computeFallbackPrayerTimes(new Date(), state.city);
+        let hijri = '';
+        try {
+          hijri = new Intl.DateTimeFormat(state.lang === 'en' ? 'en-US-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura', { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date());
+        } catch (e) {}
+        const qInfo = typeof computeLastThirdOfNight === 'function' ? computeLastThirdOfNight(times) : null;
+        native.syncState({
+          city: getCityName(state.city),
+          hijri: hijri,
+          lang: state.lang || 'ar',
+          persistentNotif: Boolean(state.persistentNotif),
+          qiyamEnabled: Boolean(state.qiyamAlarmEnabled),
+          qiyamMin: qInfo ? Math.floor(qInfo.totalMin) : -1,
+          fajr: Math.floor(times.fajr),
+          dhuhr: Math.floor(times.dhuhr),
+          asr: Math.floor(times.asr),
+          maghrib: Math.floor(times.maghrib),
+          isha: Math.floor(times.isha),
+          alarmsJson: JSON.stringify(state.alarms || {}),
+          bgVoiceWakeEnabled: !!state.bgVoiceWakeEnabled
+        });
+      } catch (e) {}
+    }
+
+    const settingsBgVoiceToggleEl = document.getElementById('settingsBgVoiceToggle');
+    if (settingsBgVoiceToggleEl) {
+      settingsBgVoiceToggleEl.addEventListener('change', (e) => {
+        state.bgVoiceWakeEnabled = !!e.target.checked;
+        wakeWordEnabled = state.bgVoiceWakeEnabled;
+        saveState();
+        updateWakeToggleUI();
+        if (state.bgVoiceWakeEnabled && !window.Capacitor) startWakeWordListener();
+        syncAtharNativeService();
+        showToast(state.lang === 'en'
+          ? (state.bgVoiceWakeEnabled ? 'Background voice wake "Athar" enabled' : 'Background voice wake disabled')
+          : (state.bgVoiceWakeEnabled ? 'تم تفعيل الاستماع في الخلفية لكلمة «أثر»' : 'تم إيقاف الاستماع في الخلفية'));
+      });
+    }
+
+    window.addEventListener('atharNativeVoiceCommand', (ev) => {
+      const cmd = (ev && ev.detail ? String(ev.detail) : '').trim();
+      if (cmd && typeof executeAiCommand === 'function') {
+        executeAiCommand(cmd);
+      }
+    });
 
     // ==================== CAPACITOR NATIVE ANDROID NOTIFICATIONS BRIDGE ====================
     function getCapLocalNotif() {
