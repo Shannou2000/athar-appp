@@ -31,6 +31,39 @@
       font-variant-numeric: tabular-nums;
     }
     /* Realistic Flagship Android Phone Chassis */
+    /* Smooth GPU-Accelerated Animations */
+    @keyframes atharScreenIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes atharBannerDrop {
+      from { opacity: 0; transform: translateY(-14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes atharPopIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .athar-screen-enter {
+      animation: atharScreenIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #adhanActiveBanner:not(.hidden),
+    #qiyamOpenBanner:not(.hidden) {
+      animation: atharBannerDrop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #atharAiModal:not(.hidden) > div,
+    #storyCardModal:not(.hidden) > div,
+    #permissionsModal:not(.hidden) > div,
+    #quranSearchModal:not(.hidden) > div,
+    #bookmarksModal:not(.hidden) > div {
+      animation: atharPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .modern-card {
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
     /* Real Mobile / Capacitor APK Fullscreen Mode (no fake emulator bezel) */
     body.native-mobile-mode {
       padding: 0 !important;
@@ -250,6 +283,15 @@
   </style>
 </head>
 <body class="min-h-screen bg-[#05080f] flex items-center justify-center p-2 sm:p-4">
+  <script>
+    (function() {
+      var isCap = Boolean(window.Capacitor && (typeof window.Capacitor.isNativePlatform !== 'function' || window.Capacitor.isNativePlatform()));
+      var isMobileWidth = window.innerWidth <= 520 && !window.frameElement;
+      if (isCap || isMobileWidth) {
+        document.body.classList.add('native-mobile-mode');
+      }
+    })();
+  </script>
 
   <!-- Realistic Flagship Android Phone -->
   <div class="phone-chassis">
@@ -1078,7 +1120,7 @@
 
       <!-- ==================== SIDE DRAWER ==================== -->
       <div id="sideDrawerBackdrop" class="hidden absolute inset-0 z-50 bg-black/45 backdrop-blur-sm flex">
-        <aside class="w-64 max-w-[82%] bg-white h-full p-4 flex flex-col justify-between border-l border-slate-200 shadow-2xl">
+        <aside id="sideDrawerPanel" class="w-64 max-w-[82%] bg-white h-full p-4 flex flex-col justify-between border-l border-slate-200 shadow-2xl transition-transform duration-200 ease-out">
           <div class="space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
               <div class="flex items-center gap-2.5">
@@ -2851,6 +2893,18 @@
       document.getElementById('ongoingLockCountdown').textContent = `${ch}:${cm}:${cs}`;
     }
 
+    async function checkAndRestoreAndroidOngoingNotif() {
+      const cap = getCapLocalNotif();
+      if (!cap || !state.persistentNotif) return;
+      try {
+        const res = await cap.getDeliveredNotifications();
+        const exists = res && Array.isArray(res.notifications) && res.notifications.some(n => n.id === 1001);
+        if (!exists) {
+          syncSystemOngoingNotification(true);
+        }
+      } catch (e) {}
+    }
+
     function syncSystemOngoingNotification(force) {
       const capN = getCapLocalNotif();
       if (!state.persistentNotif) return;
@@ -3169,6 +3223,11 @@
         const el = document.getElementById(`screen-${s}`);
         el.classList.toggle('hidden', s !== screen);
         el.classList.toggle('flex', s === screen);
+        if (s === screen) {
+          el.classList.remove('athar-screen-enter');
+          void el.offsetWidth;
+          el.classList.add('athar-screen-enter');
+        }
       });
       document.querySelectorAll('.athar-nav-btn').forEach(btn => {
         const active = btn.dataset.nav === screen;
@@ -4623,6 +4682,7 @@
       if (state.screen === 'home' || state.persistentNotif) renderHome();
       updateOngoingLockPreview();
       syncSystemOngoingNotification(false);
+      if (Math.floor(Date.now() / 1000) % 5 === 0) checkAndRestoreAndroidOngoingNotif();
       checkAdhanEntry(state.liveTimes || computeFallbackPrayerTimes(new Date(), state.city));
     }, 1000);
   </script>

@@ -1,6 +1,6 @@
 {
   "name": "athar-app",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Athar - Islamic Prayer Times & Quran Companion",
   "scripts": {
     "sync": "npx cap sync android",

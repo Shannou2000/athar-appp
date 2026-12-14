@@ -7,6 +7,7 @@
   },
   "plugins": {
     "LocalNotifications": {
+      "smallIcon": "ic_stat_athar",
       "iconColor": "#059669"
     }
   }
